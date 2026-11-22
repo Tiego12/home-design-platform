@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.env
+*.log
+# Local database files contain customer data; keep private and back them up securely.
+data/*.mv.db
+data/*.trace.db
