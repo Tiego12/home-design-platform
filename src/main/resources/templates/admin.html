@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Haven Studio</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="section">
+  <p class="eyebrow">BUSINESS WORKSPACE</p><h1>Admin overview</h1>
+  <p class="hint">Manage the catalogue and review customer activity. Change the default admin password before publishing.</p>
+  <div class="admin-grid">
+    <section class="panel"><h2>Add a product</h2>
+      <form method="post" enctype="multipart/form-data" action="/admin/products" class="stack-form">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <label>Name<input name="name" maxlength="120" required></label>
+        <label>Category<input name="category" maxlength="80" required></label>
+        <label>Description<textarea name="description" rows="2" maxlength="1000"></textarea></label>
+        <label>Price (ZAR)<input type="number" name="price" step=".01" min="0" required></label>
+        <label>Image URL (optional)<input type="text" name="imageUrl" placeholder="https://..."></label>
+        <label>Or upload image (JPG, PNG or GIF; max 5 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/gif"></label>
+        <button class="btn">Add product</button>
+      </form>
+    </section>
+    <section class="panel"><h2>Products (<span th:text="${#lists.size(products)}"></span>)</h2>
+      <div th:each="p:${products}" class="admin-product">
+        <form th:action="@{'/admin/products/'+${p.id}+'/update'}" method="post" enctype="multipart/form-data" class="stack-form">
+          <input type="hidden" name="_csrf" th:value="${csrfToken}">
+          <label>Name<input name="name" th:value="${p.name}" required></label>
+          <label>Category<input name="category" th:value="${p.category}" required></label>
+          <label>Description<input name="description" th:value="${p.description}"></label>
+          <label>Price<input type="number" name="price" step=".01" min="0" th:value="${p.price}" required></label>
+          <label>Image URL<input type="text" name="imageUrl" th:value="${p.imageUrl}"></label>
+          <label>Replace image (JPG, PNG or GIF; max 5 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/gif"></label>
+          <img th:if="${p.imageUrl != null and !p.imageUrl.isEmpty()}" th:src="${p.imageUrl}" th:alt="${p.name}" style="width:100px;height:75px;object-fit:cover">
+          <div class="actions"><button class="outline-btn">Update</button></div>
+        </form>
+        <form th:action="@{'/admin/products/'+${p.id}+'/delete'}" method="post"><input type="hidden" name="_csrf" th:value="${csrfToken}"><button class="delete-btn" type="submit">Delete product</button></form>
+      </div>
+    </section>
+  </div>
+  <h2>Customer enquiries</h2>
+  <div class="admin-row" th:each="e:${enquiries}">
+    <div><b th:text="${e.customerName}"></b><p th:text="${e.email + ' · ' + e.message}"></p><small th:text="${e.phone}"></small></div>
+    <form th:action="@{'/admin/enquiries/'+${e.id}+'/status'}" method="post" class="inline-form"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+      <select name="status"><option th:each="s:${ {'NEW','IN_PROGRESS','QUOTED','CLOSED'} }" th:value="${s}" th:text="${s}" th:selected="${s == e.status}"></option></select>
+      <button class="outline-btn">Update</button>
+    </form>
+  </div>
+  <h2>Saved designs (<span th:text="${#lists.size(designs)}"></span>)</h2>
+  <div class="admin-row" th:each="d:${designs}"><span th:text="${d.title + ' — ' + d.customerEmail}"></span><span th:text="${d.roomType}"></span></div>
+  <h2>Registered customers (<span th:text="${#lists.size(customers)}"></span>)</h2>
+  <div class="admin-row" th:each="c:${customers}"><span th:text="${c.fullName}"></span><span th:text="${c.email}"></span></div>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body></html>
